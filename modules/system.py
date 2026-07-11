@@ -1,0 +1,7 @@
+SYSTEM_NAME = "BTC 百万计划"
+
+SYSTEM_VERSION = "0.2"
+
+SYSTEM_AUTHOR = "Ji"
+
+SYSTEM_MOTTO = "宁可错过，不可做错。"

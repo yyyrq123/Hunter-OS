@@ -1,0 +1,25 @@
+# Hunter OS 配置模板
+# 使用方法：复制本文件为 settings.yaml，然后填入你的真实配置
+# 注意：settings.yaml 已被 .gitignore 忽略，不会上传到 Git
+
+# 应用基本设置
+app:
+  name: "Hunter OS"
+  version: "0.1.0"
+  language: "zh-CN"
+
+# 数据库设置（后续使用）
+database:
+  path: "data/hunter_os.db"
+
+# BTC 市场数据源（后续使用）
+market:
+  exchange: "binance"
+  symbol: "BTC/USDT"
+  timeframe: "1h"
+
+# AI 教练设置（后续使用）
+coach:
+  provider: "openai"
+  model: "gpt-4"
+  # api_key 请写在 .env 文件中，不要写在这里
