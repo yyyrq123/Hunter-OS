@@ -1,21 +1,35 @@
-"""
-Hunter OS - Streamlit 主界面
-版本：0.2.6（Decision 对齐 + 首页文案打磨）
-"""
-
-from datetime import datetime
-import pandas as pd
-import plotly.graph_objects as go
 import streamlit as st
-
+import pandas as pd
+from datetime import datetime
 from streamlit_autorefresh import st_autorefresh
-
+from modules.rules import MIN_CONSOLIDATION_DAYS
+from modules.market import get_btc_price
 from modules.advice import get_advice
 from modules.dashboard import get_dashboard_data
-from modules.database import load_analysis, save_analysis
-from modules.market_data import get_klines
-from modules.score import calculate_score, get_score_level
 
+from modules.database import (
+    load_analysis,
+    save_analysis,
+    backup_analysis,
+    delete_last_analysis,
+)
+
+from modules.decision_engine import (
+    analyze,
+    suggest_form_trend,
+)
+
+from modules.market_data import get_klines
+
+from modules.profit import (
+    calc_profit_rr,
+    
+)
+
+from modules.score import (
+    calculate_score,
+    get_score_level,
+)
 st.set_page_config(
     page_title="Hunter OS",
     page_icon="🎯",
@@ -381,10 +395,11 @@ if st.session_state.show_analysis_form:
             f"自动行情为「{market_status}」，建议研究阶段：{suggested_trend}（可手改）。"
         )
 
-    default_price = btc_price if btc_price > 0 else 0.0
+    app.py = btc_price if btc_price > 0 else 0.0
     default_trend_index = trend_option_index(suggested_trend)
 
     with st.form("analysis_form"):
+        submitted = st.form_submit_button("开始分析")
         trend = st.radio(
             "Step 1：市场阶段",
             FORM_TREND_OPTIONS,
@@ -405,6 +420,8 @@ if st.session_state.show_analysis_form:
 
         p1, p2 = st.columns(2)
         with p1:
+            btc_price = get_btc_price()
+            
             current_price = st.number_input(
                 "当前价格",
                 min_value=0.0,
@@ -420,14 +437,21 @@ if st.session_state.show_analysis_form:
             )
 
         stop_loss = st.number_input(
+            
             "止损空间（USD，不是止损价）",
             min_value=0.0,
             value=2500.0,
             step=100.0,
             help="盈亏比 = |目标−当前| ÷ 止损空间",
         )
+        
         submitted = st.form_submit_button("保存研究计划", type="primary")
-
+        if current_price > 0 and target_price > 0 and stop_loss > 0:
+            profit_space = abs(target_price - current_price)
+            rr = round(profit_space / stop_loss, 2)
+        else:
+            profit_space = 0
+            rr = 0
     if submitted:
         errors = []
 
